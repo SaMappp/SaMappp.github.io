@@ -1,5 +1,29 @@
 "use strict";
 (function () {
+  const workLinks = {
+    "鹈鹕骑自行车": "../works/pelican-bicycle.html",
+    "恐龙快跑 · DINO PRO": "../works/dino-pro/",
+    "双层果冻章鱼": "../works/octopus-jelly/",
+    "果冻别墅": "../works/jelly-villa/",
+    "间歇泉果冻": "../works/geyser-jelly/"
+  };
+  const workNames = Object.keys(workLinks);
+  const workPattern = new RegExp("(" + workNames.join("|") + ")", "g");
+
+  function renderAnswer(target, text) {
+    target.replaceChildren();
+    for (const segment of text.split(workPattern)) {
+      if (!Object.hasOwn(workLinks, segment)) {
+        target.append(segment);
+        continue;
+      }
+      const link = document.createElement("a");
+      link.href = workLinks[segment];
+      link.textContent = segment;
+      target.append(link);
+    }
+  }
+
   var examples = {
     identity: {
       question: "可以介绍一下你吗？",
@@ -7,14 +31,7 @@
     },
     works: {
       question: "主页上有哪些作品？你和 AI 分别做了什么？",
-      links: [
-        ["鹈鹕骑自行车", "../works/pelican-bicycle.html"],
-        ["恐龙快跑 · DINO PRO", "../works/dino-pro/"],
-        ["双层果冻章鱼", "../works/octopus-jelly/"],
-        ["果冻别墅", "../works/jelly-villa/"],
-        ["间歇泉果冻", "../works/geyser-jelly/"]
-      ],
-      answer: "我在分身里介绍的是潘宜然的作品。他负责提出想法、设计、试玩和判断，AI 协助具体实现。\n\n间歇泉的完整场景用 WebGPU 在显卡上绘制实时三维水面和喷发。设备跑不动时，打开作品页就可以试轻量喷发。"
+      answer: "主页有五件可以直接打开的作品：" + workNames.join("、") + "。\n\n潘宜然负责提出想法、设计、试玩和判断，AI 协助具体实现。\n\n间歇泉的完整场景用 WebGPU 在显卡上绘制实时三维水面和喷发。设备跑不动时，打开作品页就可以试轻量喷发。"
     },
     ai: {
       question: "你怎么看用 AI 辅助写代码？",
@@ -39,18 +56,96 @@
       item.setAttribute("aria-pressed", String(item === button));
     });
     question.textContent = sample.question;
-    answer.replaceChildren();
-    if (sample.links) {
-      answer.append("主页有五件可以直接打开的作品：");
-      sample.links.forEach(function ([title, url], index) {
-        if (index > 0) answer.append("、");
-        var link = document.createElement("a");
-        link.href = url;
-        link.textContent = title;
-        answer.append(link);
-      });
-      answer.append("。\n\n");
+    renderAnswer(answer, sample.answer);
+  });
+
+  const endpoint = "https://cyjsttvgmfquhnrluvti.supabase.co/functions/v1/digital-twin";
+  const form = document.querySelector("#chat-form");
+  const input = document.querySelector("#chat-input");
+  const transcript = document.querySelector("#transcript");
+  const status = document.querySelector("#chat-status");
+  const send = document.querySelector("#chat-send");
+  const reset = document.querySelector("#chat-reset");
+  let recent = [];
+  let pending = false;
+  form.hidden = false;
+
+  function appendTurn(role, content) {
+    const turn = document.createElement("div");
+    turn.className = "chat-turn chat-turn-" + role;
+    const speaker = document.createElement("span");
+    speaker.className = "speaker";
+    speaker.textContent = role === "user" ? "访客" : "潘宜然的 AI 数字分身";
+    const body = document.createElement("p");
+    if (role === "assistant") renderAnswer(body, content);
+    else body.textContent = content;
+    turn.append(speaker, body);
+    transcript.hidden = false;
+    transcript.append(turn);
+    transcript.scrollTop = transcript.scrollHeight;
+    return turn;
+  }
+
+  reset.addEventListener("click", function () {
+    recent = [];
+    transcript.replaceChildren();
+    transcript.hidden = true;
+    reset.hidden = true;
+    status.textContent = "对话已清空。";
+    input.value = "";
+    input.focus();
+  });
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (pending) return;
+    const question = input.value.trim();
+    if (!question) {
+      status.textContent = "先输入你的问题。";
+      input.focus();
+      return;
     }
-    answer.append(sample.answer);
+    const userMessage = { role: "user", content: question };
+    const messages = [...recent, userMessage];
+    pending = true;
+    send.disabled = true;
+    reset.disabled = true;
+    input.readOnly = true;
+    status.textContent = "正在生成回答…";
+    const userTurn = appendTurn("user", question);
+    let completed = false;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "omit",
+        body: JSON.stringify({ messages }),
+        signal: AbortSignal.timeout(50000)
+      });
+      if (response.status === 429) {
+        status.textContent = "今天的对话额度已用完。北京时间零点后可以再问。";
+        return;
+      }
+      if (!response.ok) throw new Error("chat unavailable");
+      const result = await response.json();
+      if (typeof result.answer !== "string" || !result.answer.trim()) throw new Error("empty answer");
+      appendTurn("assistant", result.answer);
+      recent = [...messages, { role: "assistant", content: result.answer }].slice(-4);
+      input.value = "";
+      reset.hidden = false;
+      status.textContent = "";
+      completed = true;
+    } catch {
+      status.textContent = "暂时无法取得回答。问题已保留，可以重试或看看下方的示例。";
+    } finally {
+      if (!completed) {
+        userTurn.remove();
+        transcript.hidden = !transcript.hasChildNodes();
+      }
+      pending = false;
+      send.disabled = false;
+      reset.disabled = false;
+      input.readOnly = false;
+    }
   });
 })();

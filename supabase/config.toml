@@ -1,0 +1,4 @@
+project_id = "personal-homepage"
+
+[functions.digital-twin]
+verify_jwt = false
