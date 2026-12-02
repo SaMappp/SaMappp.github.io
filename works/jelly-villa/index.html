@@ -229,6 +229,19 @@
   .wave-presets { display:flex; gap:6px; margin:-2px 0 9px; }
   .wave-presets button { flex:1; padding:6px 2px; min-height:36px; background:#edf2eb; border:1px solid #adbfaf; border-radius:5px; font:inherit; font-size:.73rem; }
   .wave-presets [aria-pressed="true"] { color:#133f37; border-color:#34786a; background:#d4e7dd; }
+  .guide p { color:#413c36; font-size:clamp(12px,1.2vw,14px) }
+  .page.lite .stage { inset:0;display:grid;place-items:center;padding:60px 16px 24px;overflow:auto }
+  .page.lite :is(.masthead,.controls,.guide) { display:none }
+  .lite .fallback { position:static;transform:none;width:min(100%,540px);padding:clamp(15px,4vw,24px);text-align:left }
+  .lite .fallback p { color:#413c36;font-size:14px }
+  .lite-scene { position:relative;overflow:hidden;aspect-ratio:16 / 9;margin:12px 0;border-radius:8px;background:radial-gradient(ellipse at 40% 28%,#bce0bf 0 24%,transparent 25%),linear-gradient(#a3e0d1,#369a9d) }
+  .lite-scene img { display:block;width:100%;height:100%;object-fit:cover }
+  .lite-duck { position:absolute;left:62%;bottom:23%;font-size:clamp(20px,5vw,36px);opacity:0 }
+  .lite-ripple { position:absolute;left:58%;bottom:22%;width:18%;height:15%;border:2px solid #fff;border-radius:50%;opacity:0 }
+  .lite-actions { display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap }
+  .lite-actions :is(button,a) { display:inline-flex;align-items:center;min-height:44px }
+  .lite-actions button { padding:0 12px;border:1px solid #497d70;border-radius:7px;background:#e1ebe2;color:#133f37;cursor:pointer }
+  .lite-actions a { color:#23544a;text-underline-offset:3px }
 </style>
 </head>
 <body>
@@ -241,9 +254,18 @@
   <div class="stage">
     <canvas id="scene" tabindex="0" aria-label="互动果冻别墅立体场景" aria-describedby="instructions"></canvas>
     <article class="fallback" id="fallback" hidden>
-      <div class="fallback-mark" aria-hidden="true"></div>
       <h2>果冻别墅</h2>
-      <p id="fallback-message"></p>
+      <p>在轻量版里投一只橡皮鸭，看看水波怎样散开。完整三维操控需要 WebGPU。</p>
+      <div class="lite-scene">
+        <img src="../previews/villa.webp" alt="白色别墅和棕榈树坐落在果冻泻湖上" loading="lazy" onerror="this.hidden=true">
+        <span class="lite-ripple" id="lite-ripple" aria-hidden="true"></span>
+        <span class="lite-duck" id="lite-duck" aria-hidden="true">🦆</span>
+      </div>
+      <div class="lite-actions">
+        <button id="lite-drop" type="button">投下橡皮鸭</button>
+        <a href="../../index.html#works" target="_top">回主页看其他作品</a>
+      </div>
+      <p id="lite-status" role="status"></p>
     </article>
   </div>
   <aside class="controls" aria-label="场景控制">
@@ -297,8 +319,8 @@
   </aside>
   <footer class="guide">
     <div class="guide-label">玩法</div>
-    <em>搅动海面。倾斜方块。扔只鸭子。</em>
-    <p id="instructions">在水面上拖动即可制造波浪，看着小船乘浪而行 · 拖动方块侧面即可倾斜方块，让泻湖向一侧晃动 · 抓住小船即可驾驶，松手后它会继续航行 · 拿起沙滩球、橡皮鸭或海星并将其扔出 · 拖动棕榈树即可将其掰弯 · 拖动空白区域或按住右键拖动即可环绕查看 · 滚动鼠标滚轮或双指捏合即可缩放</p>
+    <em>投一只橡皮鸭，再拖动海面造浪。</em>
+    <p id="instructions">拖动空白处或按方向键旋转视角，按 Home 恢复。滚轮或双指捏合可以缩放，也可以拖船和泻湖侧面。</p>
   </footer>
 </main>
 <script>
@@ -306,6 +328,16 @@
 (() => {
   const canvas = document.querySelector("#scene");
   const $ = selector => document.querySelector(selector);
+  $("#lite-drop").addEventListener("click",()=>{
+    const duck=$("#lite-duck"), ripple=$("#lite-ripple");
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const effect of [duck,ripple]) effect.getAnimations().forEach(animation=>animation.cancel());
+    duck.animate(reduced ? [{opacity:1},{opacity:1}] : [{opacity:0,transform:"translateY(-55px)"},{opacity:1,transform:"translateY(0)"}],
+      {duration:reduced?1:440,fill:"forwards"});
+    ripple.animate(reduced ? [{opacity:.75},{opacity:.75}] : [{opacity:.9,transform:"scale(.48)"},{opacity:0,transform:"scale(1.64)"}],
+      {duration:reduced?1:850,delay:reduced?0:350,fill:"forwards"});
+    $("#lite-status").textContent="橡皮鸭落水，水波从落点向外散开。";
+  });
   const $$ = selector => [...document.querySelectorAll(selector)];
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const lerp = (from, to, t) => from + (to - from) * t;
@@ -1774,11 +1806,13 @@ fn speckle(p: vec2<f32>) -> f32 {
     fallback.hidden=false;
     canvas.hidden=true;
     for (const control of controls) control.disabled=true;
-    $("#fallback-message").textContent="当前浏览器或设备无法启用 WebGPU。请在支持 WebGPU 的浏览器中打开此文件。";
+    $(".page").classList.add("lite");
+    status.textContent="轻量试玩";
     if (reason) canvas.dataset.diagnostic=String(reason?.message||reason);
     renderer=null;
   }
   async function start() {
+    if (new URLSearchParams(location.search).get("mode")==="lite") { unavailable();return; }
     try {
       renderer=await Renderer.create();
       if (!renderer) { unavailable();return; }

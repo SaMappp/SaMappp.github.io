@@ -156,6 +156,8 @@ body.fb-locked { overflow: hidden; }
 
 .fb-card { max-height: calc(100dvh - 48px); }
 .fb-card p, .fb-card h3 { margin-top: 0; }
+.fb-follow { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .88rem; }
+.fb-follow input { accent-color: #c597d0; width: 17px; height: 17px; }
 .fb-submit, .fb-cancel, .fb-field :is(input,select,textarea) { font-family: inherit; }
 @media (max-width: 410px) {
   .fb-modal { padding: 12px; }

@@ -57,8 +57,14 @@
   display: inline-flex; min-height: 42px; align-items: center; color: #643257; font-weight: 650;
 }
 .work-caption a { margin-top: auto; }
-.work-index-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; color: var(--muted); }
-.work-index-link b { color: var(--ink); }
+.work-index-link {
+  display: grid; grid-template-columns: clamp(92px, 19vw, 166px) 1fr auto; align-items: center;
+  gap: 5px 16px; padding: 10px; border: 1px solid #d7c8da; border-radius: 8px; background: #f6edf4;
+}
+.work-index-link img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 5px; }
+.work-index-link h3 { font-size: clamp(17px, 2vw, 24px); }
+.work-index-link p { margin-top: 3px; color: var(--muted); }
+.work-index-link a { margin-inline-end: 5px; }
 
 body.preview-open { overflow: hidden; }
 .exhibit-dialog {
@@ -82,7 +88,9 @@ body.preview-open { overflow: hidden; }
 .viewer-stage img { object-fit: contain; }
 .viewer-stage iframe { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .viewer-stage[data-mode="live"] iframe { opacity: 1; pointer-events: auto; }
-.viewer-status { color: var(--light-muted); padding: 8px 13px; min-height: 35px; line-height: 1.4; font-size: .81rem; }
+.viewer-foot { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 6px 13px; }
+.viewer-status { color: var(--light-muted); min-height: 23px; line-height: 1.5; font-size: .88rem; }
+.viewer-foot a { color: var(--light); min-height: 42px; display: inline-flex; align-items: center; font-weight: 650; }
 
 @media (max-width: 800px) {
   .hero { padding-block: 34px 45px; }
@@ -98,8 +106,11 @@ body.preview-open { overflow: hidden; }
   .work-card > img { width: 43%; min-width: 0; align-self: start; }
   .work-caption { flex: 1; min-width: 0; padding: 0; }
   .work-caption p { margin-bottom: 2px; font-size: .88rem; }
-  .work-index-link > span { width: 100%; }
-  .viewer-stage { height: min(70dvh, 620px); }
+  .work-index-link { grid-template-columns: 34% minmax(0, 1fr); }
+  .work-index-link img { grid-row: span 2; }
+  .work-index-link p { font-size: .88rem; }
+  .work-index-link a { grid-column: 2; }
+  .viewer-stage { height: min(60dvh, 620px); }
 }
 @media (max-width: 365px) {
   .viewer-head { gap: 4px 8px; padding-inline: 7px; }

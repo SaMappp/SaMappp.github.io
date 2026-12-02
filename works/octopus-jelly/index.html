@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="可拖拽、投饵、换色的双层果冻章鱼软体实验。">
   <title>双层果冻章鱼 | Octopus Jelly</title>
-  <link rel="stylesheet" href="studio.css?v=20261121">
-  <script type="module" src="studio.js?v=20261121"></script>
+  <link rel="stylesheet" href="studio.css?v=20261202">
+  <script type="module" src="studio.js?v=20261202"></script>
 </head>
 <body>
   <main>
@@ -19,11 +19,14 @@
     </header>
     <div class="studio">
       <figure class="stage">
-        <canvas id="specimen" aria-label="双层果冻章鱼的三维视图"></canvas>
-        <div class="stage-top"><button id="angle" type="button" aria-label="切换观察角度">切换视角</button></div>
+        <canvas id="specimen" tabindex="0" aria-label="双层果冻章鱼的三维视图" aria-describedby="specimen-help"></canvas>
+        <div class="stage-top">
+          <button id="angle" type="button" aria-label="切换观察角度">切换视角</button>
+          <button id="view-home" type="button">恢复视角</button>
+        </div>
         <span id="bait-marker" aria-hidden="true" hidden></span>
         <p id="notice" role="status" hidden></p>
-        <figcaption>拖动章鱼拉伸或提起它，拖动空白处旋转视角</figcaption>
+        <figcaption id="specimen-help">投下饵珠，看看章鱼哪条腕先卷起来。拖动空白处或按方向键旋转视角，按 Home 恢复。</figcaption>
       </figure>
       <section class="controls" aria-label="实验控制">
         <div class="feeding">

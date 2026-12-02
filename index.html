@@ -3,16 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="潘宜然的个人创作展厅。这里有可以试玩的作品，以及我的学习和制作笔记。">
+  <meta name="description" content="潘宜然的个人作品集。试玩五件互动作品，了解我的学习与创作过程。">
   <meta name="theme-color" content="#1c1429">
-  <title>潘宜然的创作展厅</title>
-  <link rel="stylesheet" href="style.css?v=20261121-volcano">
-  <link rel="stylesheet" href="works/gallery.css?v=20261121-volcano">
-  <link rel="stylesheet" href="feedback.css?v=20261121-exhibit">
-  <script src="script.js?v=20261121-volcano" defer></script>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="潘宜然的个人作品集">
+  <meta property="og:description" content="试玩五件互动作品，了解我的学习与创作过程。">
+  <meta property="og:url" content="https://samappp.github.io/">
+  <meta property="og:image" content="https://samappp.github.io/assets/share-geyser.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="果冻海上的冰岛小岛与喷发的间歇泉">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://samappp.github.io/">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <title>潘宜然的个人作品集</title>
+  <link rel="stylesheet" href="style.css?v=20261202-v4">
+  <link rel="stylesheet" href="works/gallery.css?v=20261202-v4">
+  <link rel="stylesheet" href="feedback.css?v=20261202-v4">
+  <script src="script.js?v=20261202-v4" defer></script>
   <link rel="stylesheet" href="works/atmosphere.css?v=20261121-volcano">
   <script src="works/atmosphere.js?v=20261121-volcano" defer></script>
-  <script src="works/gallery.js?v=20261121-volcano" defer></script>
+  <script src="works/gallery.js?v=20261202-v4" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -22,7 +34,7 @@
       <nav class="site-nav" aria-label="主页导航">
         <a href="#works" data-section>作品</a>
         <a href="#about" data-section>关于</a>
-        <a href="#twin" data-section>分身</a>
+        <a href="#twin" data-section aria-label="AI 数字分身">分身</a>
         <a href="#notes" data-section>笔记</a>
       </nav>
       <button type="button" id="motion-toggle" class="motion-toggle" hidden>暂停动效</button>
@@ -33,12 +45,12 @@
     <section class="hero" id="desk" aria-labelledby="hero-name">
       <div class="shell hero-layout">
         <div class="hero-copy">
-          <img class="portrait" src="assets/avatar.jpg" width="112" height="112" alt="潘宜然的头像">
+          <img class="portrait" src="assets/avatar.webp" width="112" height="112" alt="潘宜然的头像">
           <h1 id="hero-name">潘宜然</h1>
-          <p class="hero-intro">我是潘宜然，在天津大学学计算机。我喜欢把脑子里的点子做成能玩、能试的小作品。</p>
+          <p class="hero-intro">我是潘宜然，在天津大学学计算机。这里是我的个人作品集，你可以试玩我做的互动作品，也可以看看我的学习和创作笔记。</p>
           <a class="button button-hero" id="preview-eruption" href="works/geyser-jelly/index.html?show=eruption">唤醒间歇泉<span aria-hidden="true">↗</span></a>
           <div class="hero-links">
-            <a href="works/geyser-jelly/index.html">打开完整场景</a>
+            <a href="works/geyser-jelly/index.html">打开独立场景</a>
             <a href="#works">看全部作品</a>
           </div>
         </div>
@@ -108,11 +120,11 @@
           </article>
         </li>
       </ul>
-      <div class="work-index-link">
-        <span><b>间歇泉果冻</b>在首屏橱窗展出。</span>
-        <a href="#desk">回到橱窗</a>
-        <a href="works/geyser-jelly/index.html">独立试玩</a>
-      </div>
+      <article class="work-index-link">
+        <img src="works/previews/geyser.webp" width="1120" height="720" alt="" loading="lazy">
+        <div><h3>间歇泉果冻</h3><p>唤醒间歇泉，再甩一下海上的观鲸船。</p></div>
+        <a href="works/geyser-jelly/index.html">打开间歇泉</a>
+      </article>
     </section>
     </div>
 
@@ -130,10 +142,10 @@
             <div id="skills" class="learning">
               <h3>正在学和用的东西</h3>
               <ul class="folder-labels">
-                <li>HTML / CSS / JavaScript</li>
-                <li>Git / GitHub</li>
-                <li>数据结构与算法</li>
-                <li>AI 辅助编程</li>
+                <li><a href="works/pelican-bicycle.html">HTML / CSS / JavaScript · 关节动画</a></li>
+                <li><a href="https://github.com/SaMappp/SaMappp.github.io/commits/main/">Git / GitHub · 版本记录</a></li>
+                <li><a href="#dino-note">数据结构与算法 · 金币路线</a></li>
+                <li><a href="#credits">AI 辅助编程 · 创作分工</a></li>
               </ul>
               <p>也在用 VS Code 和 AI 助手做原型，练习把需求讲清楚、自己试玩和找问题。</p>
 
@@ -222,7 +234,7 @@
         </div>
       </details>
 
-      <details class="credits">
+      <details class="credits" id="credits">
         <summary>创作分工与模型署名</summary>
         <p>我负责提出想法、设计、试玩和判断，AI 协助实现与调整。</p>
         <ul>
@@ -242,11 +254,11 @@
           <p>想聊作品，或一起做点有趣的东西？</p>
         </div>
         <div class="contact-links">
-          <a href="mailto:16624650126@163.com">16624650126@163.com</a>
+          <a href="mailto:panyiran0126@gmail.com">panyiran0126@gmail.com</a>
           <a href="https://github.com/SaMappp" rel="noopener">GitHub / SaMappp</a>
           <button class="fb-fab" id="fbFab" type="button" aria-haspopup="dialog" aria-controls="fbModal">反馈</button>
         </div>
-        <p class="footer-sign">© 2026 潘宜然 <a href="#top">回到页首</a></p>
+        <p class="footer-sign"><span>© 2026 潘宜然 · V4 · <time datetime="2026-12-02">2026.12</time></span> <a href="#top">回到页首</a></p>
       </div>
     </footer>
   </main>
@@ -254,14 +266,17 @@
   <dialog class="exhibit-dialog" id="geyser-dialog" aria-labelledby="preview-title">
     <div class="viewer-head">
       <h2 id="preview-title">间歇泉果冻</h2>
-      <a href="works/geyser-jelly/index.html">完整场景</a>
+      <a href="works/geyser-jelly/index.html">独立场景</a>
       <button type="button" class="viewer-close" id="close-preview" autofocus>关闭试玩</button>
     </div>
     <div class="viewer-stage" id="geyser-preview" data-mode="still">
       <img src="works/previews/geyser.webp" width="1120" height="720" alt="间歇泉喷发的场景预览" loading="lazy">
       <canvas class="viewer-effect" data-atmosphere="burst" aria-hidden="true"></canvas>
     </div>
-    <p class="viewer-status" id="preview-status" role="status"></p>
+    <div class="viewer-foot">
+      <p class="viewer-status" id="preview-status" role="status"></p>
+      <a id="preview-lite" href="works/geyser-jelly/index.html?mode=lite" hidden>打开轻量试玩</a>
+    </div>
   </dialog>
 
   <div class="fb-modal" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle" hidden>
@@ -273,8 +288,7 @@
       <p class="fb-eyebrow">✦ 留个反馈</p>
       <h3 class="fb-title" id="fbTitle">这里哪里不好用？</h3>
       <p class="fb-note">
-        反馈<b>不会公开</b>，只有我一个人能在后台看到。
-        指出一个你看不懂、不好找，或看着不舒服的地方就可以。
+        反馈<b>不会公开</b>。告诉我你在哪个页面遇到了什么问题。
       </p>
 
       <form class="fb-form" id="fbForm" novalidate>
@@ -287,7 +301,8 @@
         <div class="fb-row">
           <div class="fb-field">
             <label for="fbRelation">与我的关系</label>
-            <select id="fbRelation" name="relation">
+            <select id="fbRelation" name="relation" required>
+              <option value="">请选择</option>
               <option value="同学">同学</option>
               <option value="老师">老师</option>
               <option value="家人">家人</option>
@@ -310,12 +325,27 @@
         </div>
 
         <div class="fb-field">
+          <label for="fbTopic">反馈关于</label>
+          <select id="fbTopic" name="topic" required>
+            <option value="">请选择</option>
+            <option value="homepage">主页整体</option>
+            <option value="geyser-jelly">间歇泉果冻</option>
+            <option value="dino-pro">恐龙快跑</option>
+            <option value="octopus-jelly">双层果冻章鱼</option>
+            <option value="jelly-villa">果冻别墅</option>
+            <option value="pelican-bicycle">鹈鹕骑自行车</option>
+            <option value="digital-twin">数字分身</option>
+          </select>
+        </div>
+
+        <div class="fb-field">
           <label for="fbMessage">反馈内容 <i>必填</i></label>
           <textarea id="fbMessage" name="message" rows="4" maxlength="1000" required
-                    placeholder="例如：手机上看「我的世界」那三张图有点挤；窄屏时导航栏会盖住标题……"></textarea>
+                    placeholder="例如：我用手机点了「唤醒间歇泉」，想试玩，但只看到了设备提示。"></textarea>
           <span class="fb-count"><em id="fbCount">0</em> / 1000</span>
         </div>
 
+        <label class="fb-follow"><input id="fbFollow" name="follow_up" type="checkbox"> 我愿意继续聊这条反馈</label>
         <p class="fb-status" id="fbStatus" role="status" aria-live="polite"></p>
 
         <div class="fb-actions">
@@ -326,6 +356,6 @@
     </div>
   </div>
 
-  <script src="feedback.js?v=3.7" defer></script>
+  <script src="feedback.js?v=4.0" defer></script>
 </body>
 </html>

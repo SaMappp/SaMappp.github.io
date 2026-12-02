@@ -54,6 +54,7 @@ h3 { font-size: 16px; margin: 0 0 8px; }
 .answer { padding: 22px 24px; border-left: 3px solid #cb6b94; background: #f3e9f2; border-radius: 0 16px 16px 0; min-height: 200px; }
 .speaker { color: #7d3057; font-size: 12px; font-weight: 700; }
 .answer p { margin: 10px 0 0; font-size: 15px; line-height: 1.95; white-space: pre-line; overflow-wrap: anywhere; }
+.answer a { color: #722e64; font-weight: 650; text-underline-offset: .18em; }
 .making { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 24px; }
 dl { margin: 16px 0 18px; }
 dl > div { display: grid; grid-template-columns: 85px minmax(0, 1fr); gap: 16px; margin-bottom: 13px; }

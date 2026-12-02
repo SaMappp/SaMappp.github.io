@@ -10,7 +10,7 @@
 <meta property="og:description" content="金币连击 · 变速操控 · 像素跑酷" />
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="style.css?v=20261121-stable-guide" />
+<link rel="stylesheet" href="style.css?v=20261202-mobile" />
 </head>
 <body data-run-state="ready">
 <div class="app">
@@ -27,12 +27,14 @@
       <button id="btnPause" class="icon-btn pause-tool" type="button" title="暂停" aria-label="暂停">Ⅱ</button>
       <button id="btnSound" class="icon-btn" type="button" title="音效开关" aria-label="音效开关">🔊</button>
       <button id="btnTheme" class="icon-btn" type="button" title="切换主题" aria-label="切换主题">🌙</button>
+      <button id="btnFullscreen" class="icon-btn fullscreen-tool" type="button" hidden aria-label="进入全屏" title="进入全屏">⛶</button>
     </div>
   </header>
 
   <section class="run-menu show" id="startScreen" aria-labelledby="menuTitle">
     <div>
       <h2 id="menuTitle">选一条赛道</h2>
+      <p class="game-start-tip">跳过障碍、收集金币。手机可以点下方触控键，横着玩能看见更大的跑道。</p>
       <p id="courseDescription"></p>
     </div>
     <div class="run-options">
@@ -131,14 +133,14 @@
     </div>
   </section>
 
-  <p class="rotate-hint">📱 手机横屏可以看到更大的游戏画面</p>
+  <p class="rotate-hint" id="rotateHint" role="status">竖屏可以玩，转成横屏会放大跑道。</p>
 
   <!-- 触屏虚拟按键 -->
   <div class="touchbar" id="touchbar">
-    <button class="touch-btn" type="button" data-act="slow"><span class="g">⏪</span><span class="t">减速 A</span></button>
-    <button class="touch-btn" type="button" data-act="jump"><span class="g">⤒</span><span class="t">跳跃 W</span></button>
-    <button class="touch-btn" type="button" data-act="duck"><span class="g">⤓</span><span class="t">下蹲 S</span></button>
-    <button class="touch-btn" type="button" data-act="fast"><span class="g">⏩</span><span class="t">加速 D</span></button>
+    <button class="touch-btn" type="button" data-act="slow"><span class="g" aria-hidden="true">⏪</span><span class="t">减速</span></button>
+    <button class="touch-btn" type="button" data-act="jump"><span class="g" aria-hidden="true">⤒</span><span class="t">跳跃</span></button>
+    <button class="touch-btn" type="button" data-act="duck"><span class="g" aria-hidden="true">⤓</span><span class="t">下蹲</span></button>
+    <button class="touch-btn" type="button" data-act="fast"><span class="g" aria-hidden="true">⏩</span><span class="t">加速</span></button>
   </div>
 
   <div class="legend">
@@ -155,5 +157,26 @@
 <script src="sprites.js?v=3.7"></script>
 <script src="courses.js?v=20261121-track2"></script>
 <script src="game.js?v=20261121-track2"></script>
+<script>
+(() => {
+  const button = document.getElementById("btnFullscreen");
+  const hint = document.getElementById("rotateHint");
+  if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+  button.hidden = false;
+  document.addEventListener("fullscreenchange", () => {
+    const action = document.fullscreenElement ? "退出全屏" : "进入全屏";
+    button.setAttribute("aria-label", action);
+    button.title = action;
+  });
+  button.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      hint.textContent = "浏览器暂时无法全屏。转成横屏仍可以放大跑道。";
+    }
+  });
+})();
+</script>
 </body>
 </html>

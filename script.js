@@ -39,7 +39,7 @@
   window.addEventListener("hashchange", scheduleHighlight);
   function openLinkedNote() {
     const note = document.getElementById(window.location.hash.slice(1));
-    if (note?.matches("details.note")) note.open = true;
+    if (note?.matches("details")) note.open = true;
   }
   window.addEventListener("hashchange", openLinkedNote);
   openLinkedNote();

@@ -1,5 +1,5 @@
 /* ============================================================
-   潘宜然 · 个人主页 V3.7 —— 反馈入口（前端 → Supabase 后台）
+   潘宜然 · 个人主页 V4 —— 反馈入口（前端 → Supabase 后台）
    ------------------------------------------------------------
    架构：GitHub Pages（静态页面） → 浏览器 → Supabase（后台 + 数据库）
    本文件只放「可公开」的配置。
@@ -16,7 +16,7 @@
      ============================================================ */
   var SUPABASE_URL = "https://cyjsttvgmfquhnrluvti.supabase.co";
   var SUPABASE_KEY = "sb_publishable_XMf36FlXFyW0QOZII6PjGg_qx9LECdI";
-  var SITE_VERSION = "V3.7"; // 每条反馈自动附带，方便你区分是哪个版本收到的
+  var SITE_VERSION = "V4";
 
   // 后台客户端库：优先用站点自带的副本（不依赖境外 CDN，国内访问更稳），
   // 万一本站文件缺失，再回退到 CDN。
@@ -32,6 +32,8 @@
   var nameEl = document.getElementById("fbName");
   var relationEl = document.getElementById("fbRelation");
   var deviceEl = document.getElementById("fbDevice");
+  var topicEl = document.getElementById("fbTopic");
+  var followEl = document.getElementById("fbFollow");
   var messageEl = document.getElementById("fbMessage");
   var countEl = document.getElementById("fbCount");
   var statusEl = document.getElementById("fbStatus");
@@ -98,7 +100,10 @@
           client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
           return client;
         });
-    })();
+    })().catch(function (error) {
+      clientLoading = null;
+      throw error;
+    });
 
     return clientLoading;
   }
@@ -151,9 +156,21 @@
     e.preventDefault();
     if (busy) return; // 防止重复点击
 
+    var missing = !relationEl.value ? relationEl : !topicEl.value ? topicEl : null;
+    if (missing) {
+      setStatus("err", missing === relationEl ? "请选择与你的关系，或选择「不便透露」。" : "请选择反馈关于哪件作品，或选择「主页整体」。");
+      missing.focus();
+      return;
+    }
+
     var message = (messageEl.value || "").trim();
     if (!message) {
       setStatus("err", "反馈内容还是空的，写一句也行。");
+      messageEl.focus();
+      return;
+    }
+    if (message.length > messageEl.maxLength) {
+      setStatus("err", "反馈最多 1000 字，请缩短后再提交。");
       messageEl.focus();
       return;
     }
@@ -175,6 +192,8 @@
           name: (nameEl.value || "").trim() || null,
           relation: relationEl.value,
           device: deviceEl.value,
+          topic: topicEl.value,
+          follow_up: followEl.checked,
           message: message,
           version: SITE_VERSION
         });
@@ -183,6 +202,7 @@
         if (res && res.error) throw res.error;
         // 只有后台真的写入成功，才提示成功
         form.reset();
+        delete deviceEl.dataset.touched;
         updateCount();
         setStatus("ok", "收到啦，谢谢你！这条反馈已经存进我的后台了。");
         window.setTimeout(closeModal, 2200);

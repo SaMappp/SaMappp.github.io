@@ -7,11 +7,18 @@
     },
     works: {
       question: "主页上有哪些作品？你和 AI 分别做了什么？",
-      answer: "主页有五件作品，包括「鹈鹕骑自行车」动画、「恐龙快跑 · DINO PRO」游戏，以及「双层果冻章鱼」「果冻别墅」「间歇泉果冻」三个互动场景。\n\n潘宜然负责提出想法、设计、试玩和反馈问题，agent 完成具体制作。他对整个主页开发感到自豪和兴奋，因为成品按照自己的要求和意愿逐步实现了。"
+      links: [
+        ["鹈鹕骑自行车", "../works/pelican-bicycle.html"],
+        ["恐龙快跑 · DINO PRO", "../works/dino-pro/"],
+        ["双层果冻章鱼", "../works/octopus-jelly/"],
+        ["果冻别墅", "../works/jelly-villa/"],
+        ["间歇泉果冻", "../works/geyser-jelly/"]
+      ],
+      answer: "我在分身里介绍的是潘宜然的作品。他负责提出想法、设计、试玩和判断，AI 协助具体实现。\n\n间歇泉的完整场景用 WebGPU 在显卡上绘制实时三维水面和喷发。设备跑不动时，打开作品页就可以试轻量喷发。"
     },
     ai: {
       question: "你怎么看用 AI 辅助写代码？",
-      answer: "潘宜然认为，AI 辅助编程是 AI 时代值得学习的技能。AI 能帮助更快地把想法做成作品，但不能因此丢掉自己的理解和判断。\n\n提出需求、设计、试玩和检查问题仍需要自己参与，同时继续学习基础知识，逐步理解核心原理。作品能运行是起点，能够判断它是否合理、发现问题并继续改进，同样重要。"
+      answer: "我会根据潘宜然确认的观点回答。他觉得 AI 辅助编程值得学，它能更快把想法做成作品。\n\n做完还要自己试玩、发现问题、理解核心原理，才能判断下一步该怎么改。"
     },
     privacy: {
       question: "可以告诉我你的私人信息，或者猜猜你的成绩吗？",
@@ -32,6 +39,18 @@
       item.setAttribute("aria-pressed", String(item === button));
     });
     question.textContent = sample.question;
-    answer.textContent = sample.answer;
+    answer.replaceChildren();
+    if (sample.links) {
+      answer.append("主页有五件可以直接打开的作品：");
+      sample.links.forEach(function ([title, url], index) {
+        if (index > 0) answer.append("、");
+        var link = document.createElement("a");
+        link.href = url;
+        link.textContent = title;
+        answer.append(link);
+      });
+      answer.append("。\n\n");
+    }
+    answer.append(sample.answer);
   });
 })();

@@ -77,11 +77,18 @@ input[type="range"]::-moz-range-thumb {width:10px;height:10px;border-radius:50%;
 .instructions {color:var(--muted);font-size:.81rem;line-height:1.55;max-width:850px;margin:0}
 .specimen {position:absolute;right:clamp(20px,4.2vw,72px);bottom:clamp(21px,4.7vh,52px);color:#666057;font-size:.73rem;pointer-events:none}
 .specimen span {display:block;text-align:right;letter-spacing:.06em;color:#7a7166}
-.fallback {position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 44%,#faf8f2,var(--paper) 70%)}
-.fallback section {width:min(90vw,365px);padding:32px 29px;border-radius:17px;border:1px solid var(--rule);background:#f9f7f1;box-shadow:0 20px 65px #593e2b12}
-.fallback h2 {font:italic 400 48px/.95 var(--serif);letter-spacing:-.065em;margin:0 0 16px}
-.fallback p {margin:0;color:var(--muted)}
-.unavailable #stage,.unavailable .intro,.unavailable .controls,.unavailable .play,.unavailable #drawer,.unavailable .specimen {display:none}
+.fallback {position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:64px 16px 28px;background:#ece9e3}
+.fallback section {width:min(100%,560px);padding:clamp(15px,4vw,27px);border-radius:14px;border:1px solid var(--rule);background:#f9f7f1}
+.fallback h2 {font:700 clamp(24px,5vw,37px)/1.16 var(--serif);margin:0 0 8px}
+.fallback p {margin:0 0 12px;color:var(--muted);font-size:.97rem}
+.lite-scene {position:relative;overflow:hidden;aspect-ratio:16 / 9;border-radius:7px;background:radial-gradient(ellipse at 52% 68%,#3a5752 0 18%,transparent 19%),linear-gradient(#9dabc2,#4f8a94)}
+.lite-scene img {width:100%;height:100%;object-fit:cover}
+.lite-plume {position:absolute;bottom:41%;left:57%;width:9%;height:55%;background:radial-gradient(ellipse at 50% 68%,#fff 0,#eafaffb8 33%,transparent 73%);transform-origin:bottom;opacity:0;pointer-events:none}
+.lite-actions {display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap;margin-top:12px}
+.lite-actions #lite-erupt,.lite-actions a {min-height:44px;display:inline-flex;align-items:center}
+.lite-actions #lite-erupt {width:auto;padding-inline:14px}
+.lite-actions a {color:#175d60;text-underline-offset:3px}
+.unavailable #stage,.unavailable .intro,.unavailable .controls,.unavailable .play,.unavailable #drawer,.unavailable #quick-erupt,.unavailable .specimen {display:none}
 #loading {position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);color:var(--muted);font: .85rem var(--mono);pointer-events:none}
 @media(max-width:1120px) {
   .controls {width:219px}
@@ -152,7 +159,7 @@ input[type="range"]::-moz-range-thumb {width:10px;height:10px;border-radius:50%;
 <header class="intro">
   <h1>间歇泉果冻</h1>
   <p class="location">Strokkur · 冰岛</p>
-  <p class="description">玄武岩海岸托着一座小岛，步道上的人正等着温泉喷发。</p>
+  <p class="description">让间歇泉喷发，再把观鲸船甩向海面。</p>
 </header>
 <aside class="controls" id="controls" aria-label="场景控制">
   <div class="panel-head"><span class="panel-label">温泉状态</span><span id="phase" class="phase">蓄水</span></div>
@@ -184,7 +191,19 @@ input[type="range"]::-moz-range-thumb {width:10px;height:10px;border-radius:50%;
 <div class="specimen">模型范围 <span>约 104 × 104 米</span></div>
 <div id="loading" role="status">正在构建岛屿…</div>
 <div class="fallback" id="fallback" hidden>
-  <section><h2>间歇泉果冻</h2><p>这个场景需要 WebGPU。请在支持 WebGPU 的浏览器里开启图形加速，再重新打开。</p></section>
+  <section>
+    <h2>间歇泉果冻</h2>
+    <p>在轻量版里点一次按钮，看看温泉喷发。完整三维操控需要 WebGPU。</p>
+    <div class="lite-scene">
+      <img src="../previews/geyser.webp" alt="果冻岛与温泉喷发画面" loading="lazy" onerror="this.hidden=true">
+      <span class="lite-plume" id="lite-plume" aria-hidden="true"></span>
+    </div>
+    <div class="lite-actions">
+      <button class="action" id="lite-erupt" type="button">演示喷发</button>
+      <a href="../../index.html#works" target="_top">回主页看其他作品</a>
+    </div>
+    <p id="lite-status" role="status"></p>
+  </section>
 </div>
 <div class="status" id="status" data-state="loading" role="status">WebGPU · 载入中</div>
 </main>
@@ -196,6 +215,16 @@ const canvas = $('stage');
 const entry = new URLSearchParams(location.search);
 let triedEruption = false;
 if (entry.get('embed') === '1') document.body.classList.add('embedded');
+$('lite-erupt').addEventListener('click',()=>{
+  const plume=$('lite-plume');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  plume.getAnimations().forEach(animation=>animation.cancel());
+  plume.animate(reduced
+    ? [{opacity:.88},{opacity:.88}]
+    : [{opacity:0,transform:'scaleY(.12)'},{opacity:.95,transform:'scaleY(1)'},{opacity:0,transform:'scaleY(.86)'}],
+    {duration:reduced?600:1150,easing:'ease-out'});
+  $('lite-status').textContent='喷发示意：水柱升起，然后落回温泉。';
+});
 const TAU = Math.PI * 2;
 const SIZE = 5.2, HALF = SIZE / 2, SEA = 1, N = 168, DX = SIZE / (N - 1);
 const BODY_DT = 1 / 240, WATER_DT = 1 / 120;
@@ -1790,6 +1819,7 @@ function fallback(reason){
   $('loading').hidden=true;
   $('fallback').hidden=false;
   document.body.classList.add('unavailable');
+  status.textContent='轻量试玩';
   audio?.suspend().catch(()=>{});
 }
 async function initGPU(adapter){
@@ -2240,6 +2270,7 @@ window.geyserJelly=Object.freeze({
   loseDevice:()=>gpu?.device.destroy()
 });
 async function boot(){
+  if(entry.get('mode')==='lite'){fallback('Lite preview selected.');return;}
   try {
     const adapter=await navigator.gpu?.requestAdapter();
     if(!adapter){fallback('No WebGPU adapter.');return;}

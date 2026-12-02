@@ -126,6 +126,7 @@ body {
 
 .icon-btn:hover { transform: translateY(-2px); border-color: var(--gold); }
 .icon-btn:active { transform: translateY(0); }
+.fullscreen-tool[hidden] { display: none; }
 
 /* ---------------- 舞台 ---------------- */
 .stage-wrap { position: relative; }
@@ -443,12 +444,13 @@ body,
   .stage-wrap { margin-inline: -16px; }
   .stage { border-radius: 0; border-left: 0; border-right: 0; }
 
-  /* SPEED 条独占一行，任何宽度下都不会覆盖游戏画面 */
-  .speedo { flex: 1 1 100%; max-width: none; justify-content: space-between; padding: 3px 10px; }
-  .sp-track { flex: 1 1 auto; width: auto; min-width: 60px; }
+  .hudbar { gap: 3px 8px; margin-bottom: 4px; }
+  .speedo { flex: 0 1 auto; min-width: 0; padding: 3px 6px; }
+  .sp-track { width: clamp(23px, 8vw, 56px); }
+  .touch-btn { min-height: 48px; padding-block: 4px; }
 
   /* 键盘提示在触屏上没有意义，隐藏后把竖向空间让给游戏画面 */
-  .legend { display: none; }
+  .app .legend { display: none; }
 }
 
 /* 手机横屏：竖向空间紧张。隐藏品牌栏并放宽高度预算，
@@ -462,7 +464,14 @@ body,
   }
 }
 
-/* 竖屏手机：游戏画面是 4:1，必然很扁，给出横屏提示 */
+@media (max-width: 360px) {
+  .topbar { gap: 6px; }
+  .brand .logo { display: none; }
+  .brand h1 { font-size: 19px; letter-spacing: .09em; }
+  .tools { gap: 4px; }
+}
+
+/* 竖屏手机：游戏画面是 4:1，给出横屏提示 */
 .rotate-hint { display: none; }
 
 @media (max-width: 780px) and (orientation: portrait) {
@@ -470,7 +479,7 @@ body,
     display: block;
     text-align: center;
     font-size: 11.5px;
-    color: var(--ink-faint);
+    color: var(--ink-soft);
   }
 }
 

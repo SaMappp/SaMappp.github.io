@@ -18,6 +18,17 @@ let cam, grab, pointer, renderer, visible=true, dirty=true;
 let paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let last=0, accumulated=0, measured=0, animation=0;
 
+function restoreView() {
+  view=0;
+  [azimuth,elevation]=views[view];
+  dirty=true;
+}
+function orbit(dx, dy) {
+  azimuth-=dx*.009;
+  elevation=clamp(elevation+dy*.008,.19,1.42);
+  dirty=true;
+}
+
 function choose(name) {
   selected=name;
   for(const button of document.querySelectorAll("[data-palette]")) {
@@ -46,8 +57,7 @@ $("reset").addEventListener("click",()=>{
   grab=null;
   pointer=null;
   jelly.reset();
-  view=0;
-  [azimuth,elevation]=views[view];
+  restoreView();
   activity.value="64";
   syncActivity();
   baitMarker.hidden=true;
@@ -72,6 +82,15 @@ $("angle").addEventListener("click",()=>{
   view=(view+1)%views.length;
   [azimuth,elevation]=views[view];
   dirty=true;
+});
+$("view-home").addEventListener("click",restoreView);
+canvas.addEventListener("keydown",event=>{
+  if (!renderer) return;
+  const offsets={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,20],ArrowDown:[0,-20]};
+  if (event.key==="Home") restoreView();
+  else if (Object.hasOwn(offsets,event.key)) orbit(...offsets[event.key]);
+  else return;
+  event.preventDefault();
 });
 
 const coords = event => {
@@ -113,8 +132,7 @@ canvas.addEventListener("pointermove",event=>{
     grab.target=add(grab.origin,scale(delta,Math.min(1,2.65/(length(delta)||1))));
     grab.target[1]=Math.max(.12,grab.target[1]);
   } else {
-    azimuth-=(event.clientX-pointer.x)*.009;
-    elevation=clamp(elevation+(event.clientY-pointer.y)*.008,.19,1.42);
+    orbit(event.clientX-pointer.x,event.clientY-pointer.y);
   }
   pointer.x=event.clientX;
   pointer.y=event.clientY;
