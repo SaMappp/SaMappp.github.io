@@ -80,10 +80,14 @@ body {
 
 /* ---------------- 顶栏 ---------------- */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--bg-1);
 }
 
 .brand { display: flex; align-items: center; gap: 12px; }
@@ -464,9 +468,12 @@ body,
   }
 }
 
+@media (max-width: 420px) {
+  .brand .logo { display: none; }
+}
+
 @media (max-width: 360px) {
   .topbar { gap: 6px; }
-  .brand .logo { display: none; }
   .brand h1 { font-size: 19px; letter-spacing: .09em; }
   .tools { gap: 4px; }
 }

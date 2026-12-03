@@ -1,0 +1,26 @@
+.work-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: inherit;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-underline-offset: .22em;
+  white-space: nowrap;
+}
+
+.work-return:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.work-return-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: fit-content;
+  padding-inline: 8px;
+  border-radius: 5px;
+  background: var(--work-return-bg, #0f1826);
+}
