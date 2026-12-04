@@ -4,7 +4,6 @@
   const stage = document.querySelector("#geyser-preview");
   const status = document.querySelector("#preview-status");
   const close = document.querySelector("#close-preview");
-  const lite = document.querySelector("#preview-lite");
   let frame, observer, timeout, closingTimer;
 
   function closePreview() {
@@ -29,7 +28,6 @@
     clearFrame();
     stage.dataset.mode = "still";
     status.textContent = message;
-    lite.hidden = false;
     if (document.activeElement === document.body) close.focus({preventScroll: true});
   }
 
@@ -47,7 +45,6 @@
       } else if (engine.dataset.state === "live" || engine.dataset.state === "paused") {
         clearTimeout(timeout);
         stage.dataset.mode = "live";
-        lite.hidden = true;
         status.textContent = "场景已就绪。拖动海面，或甩一下观鲸船。";
         scene.removeAttribute("tabindex");
         scene.removeAttribute("aria-hidden");
@@ -78,7 +75,6 @@
     }
 
     stage.dataset.mode = "loading";
-    lite.hidden = true;
     status.textContent = "正在唤醒间歇泉…";
     const url = new URL(play.href);
     url.searchParams.set("embed", "1");
@@ -112,7 +108,6 @@
     clearFrame();
     stage.dataset.mode = "still";
     status.textContent = "";
-    lite.hidden = true;
     document.body.classList.remove("preview-open");
     play.focus({preventScroll: true});
   });

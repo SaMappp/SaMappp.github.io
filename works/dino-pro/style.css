@@ -490,6 +490,11 @@ body,
   }
 }
 
+@media (max-height: 540px) and (orientation: portrait) {
+  .app { gap: 8px; }
+  .rotate-hint { order: 1; }
+}
+
 /* ---------------- 页脚 ---------------- */
 .legend {
   display: flex;

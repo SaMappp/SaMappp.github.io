@@ -35,7 +35,7 @@
     },
     ai: {
       question: "你怎么看用 AI 辅助写代码？",
-      answer: "我会根据潘宜然确认的观点回答。他觉得 AI 辅助编程值得学，它能更快把想法做成作品。\n\n做完还要自己试玩、发现问题、理解核心原理，才能判断下一步该怎么改。"
+      answer: "潘宜然觉得值得学，AI 能帮他更快把想法做成作品。做完还要自己试玩、弄懂原理，才知道下一步怎么改。"
     },
     privacy: {
       question: "可以告诉我你的私人信息，或者猜猜你的成绩吗？",
@@ -66,8 +66,13 @@
   const status = document.querySelector("#chat-status");
   const send = document.querySelector("#chat-send");
   const reset = document.querySelector("#chat-reset");
+  const quotaDate = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric"
+  });
+  const dailyLimitMessage = "今天的对话额度已用完。北京时间零点后可以再问。";
   let recent = [];
   let pending = false;
+  let limitedOn;
   form.hidden = false;
 
   function appendTurn(role, content) {
@@ -99,6 +104,11 @@
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (pending) return;
+    const day = quotaDate.format(new Date());
+    if (limitedOn === day) {
+      status.textContent = dailyLimitMessage;
+      return;
+    }
     const question = input.value.trim();
     if (!question) {
       status.textContent = "先输入你的问题。";
@@ -107,12 +117,15 @@
     }
     const userMessage = { role: "user", content: question };
     const messages = [...recent, userMessage];
+    const restoreSendFocus = document.activeElement === send;
     pending = true;
     send.disabled = true;
     reset.disabled = true;
     input.readOnly = true;
     status.textContent = "正在生成回答…";
     const userTurn = appendTurn("user", question);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 50000);
     let completed = false;
     try {
       const response = await fetch(endpoint, {
@@ -120,10 +133,20 @@
         headers: { "Content-Type": "application/json" },
         credentials: "omit",
         body: JSON.stringify({ messages }),
-        signal: AbortSignal.timeout(50000)
+        signal: controller.signal
       });
       if (response.status === 429) {
-        status.textContent = "今天的对话额度已用完。北京时间零点后可以再问。";
+        const failure = await response.json().catch(() => null);
+        if (failure?.error === "daily_limit") {
+          limitedOn = day;
+          status.textContent = dailyLimitMessage;
+        } else {
+          status.textContent = "对话请求暂时受到限制。问题已保留，可以稍后再试。";
+        }
+        return;
+      }
+      if (response.status === 503) {
+        status.textContent = "对话服务暂时不可用。问题已保留，稍后可以再试，也可以先看下方的示例。";
         return;
       }
       if (!response.ok) throw new Error("chat unavailable");
@@ -136,8 +159,15 @@
       status.textContent = "";
       completed = true;
     } catch {
-      status.textContent = "暂时无法取得回答。问题已保留，可以重试或看看下方的示例。";
+      if (controller.signal.aborted) {
+        status.textContent = "等待回答超时。问题已保留，可以手动重试。";
+      } else if (navigator.onLine === false) {
+        status.textContent = "当前设备未联网。问题已保留，联网后可以再试。";
+      } else {
+        status.textContent = "暂时无法取得回答。问题已保留，可以重试或看看下方的示例。";
+      }
     } finally {
+      clearTimeout(timeout);
       if (!completed) {
         userTurn.remove();
         transcript.hidden = !transcript.hasChildNodes();
@@ -146,6 +176,9 @@
       send.disabled = false;
       reset.disabled = false;
       input.readOnly = false;
+      if (restoreSendFocus && document.activeElement === document.body) {
+        send.focus({ preventScroll: true });
+      }
     }
   });
 })();
